@@ -83,5 +83,10 @@
     "typescript-eslint": "^8.72.1",
     "vitepress": "^1.6.4",
     "vitest": "^5.1.0"
+  },
+  "overrides": {
+    "vitepress": {
+      "vite": "^6.4.6"
+    }
   }
 }
