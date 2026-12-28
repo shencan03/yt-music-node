@@ -2,14 +2,14 @@
 title: getMoodPlaylists
 summary: "Playlists of a mood or genre"
 auth: none
-order: 3
+order: 4
 ---
 
 # `getMoodPlaylists`
 
 <MethodInfo />
 
-The playlists of a mood or genre.
+The playlists of a mood or genre. For its songs, videos and albums too, use [`getMoodsGenres`](/api/explore/getMoodsGenres).
 
 ```ts
 const categories = await ytm.getMoodCategories();

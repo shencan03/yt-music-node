@@ -40,9 +40,23 @@ import type { JsonObject } from "../types/json.ts";
 import type { Playlist, PrivacyStatus } from "../types/results.ts";
 import { validateWriteResponse } from "./library.ts";
 
-/** Sort order of a playlist, for {@link YTMusic.editPlaylist}. */
-export type PlaylistSortOrder = "MANUAL" | "NEWEST_FIRST" | "NEWEST_LAST" | "TOP_VOTED";
-const SORT_ORDER_VALUES: Record<PlaylistSortOrder, number> = { MANUAL: 0, NEWEST_FIRST: 1, NEWEST_LAST: 2, TOP_VOTED: 6 };
+/** Sort order of a playlist, for {@link YTMusic.editPlaylist}. `TITLE`, `ARTIST` and `ALBUM` sort by track metadata. */
+export type PlaylistSortOrder = "MANUAL" | "NEWEST_FIRST" | "NEWEST_LAST" | "TOP_VOTED" | "TITLE" | "ARTIST" | "ALBUM";
+
+const videoOrder = (value: number) => ({ action: "ACTION_SET_PLAYLIST_VIDEO_ORDER", playlistVideoOrder: value });
+const dynamicSort = (value: number) => ({
+  action: "ACTION_SET_PLAYLIST_DYNAMIC_SORT_PREFERENCE",
+  playlistDynamicSortPreference: value,
+});
+const SORT_ORDER_ACTIONS: Record<PlaylistSortOrder, Record<string, string | number>> = {
+  MANUAL: videoOrder(0),
+  NEWEST_FIRST: videoOrder(1),
+  NEWEST_LAST: videoOrder(2),
+  TOP_VOTED: videoOrder(6),
+  TITLE: dynamicSort(1),
+  ARTIST: dynamicSort(2),
+  ALBUM: dynamicSort(3),
+};
 
 /** Who may vote on items of a playlist. `COLLABORATORS_ONLY` requires collaboration to be on. */
 export type PlaylistVoteOption = "EVERYONE_CAN_VOTE" | "COLLABORATORS_ONLY" | "OFF";
@@ -288,9 +302,9 @@ export const playlistMethods = {
     }
     if (addPlaylistId) actions.push({ action: "ACTION_ADD_PLAYLIST", addedFullListId: addPlaylistId });
     if (sortOrder != null) {
-      const value = SORT_ORDER_VALUES[sortOrder];
-      if (value === undefined) throw new YTMusicUserError(`Invalid sortOrder ${sortOrder}`);
-      actions.push({ action: "ACTION_SET_PLAYLIST_VIDEO_ORDER", playlistVideoOrder: value });
+      const action = SORT_ORDER_ACTIONS[sortOrder];
+      if (action === undefined) throw new YTMusicUserError(`Invalid sortOrder ${sortOrder}`);
+      actions.push(action);
     }
     if (addToTop != null) actions.push({ action: "ACTION_SET_ADD_TO_TOP", addToTop: String(addToTop) });
     if (voteOption != null) {

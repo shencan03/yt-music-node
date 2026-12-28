@@ -162,9 +162,10 @@ export const browsingMethods = {
     artist.subscribed = subscriptionButton.subscribed;
     artist.thumbnails = nav(header, THUMBNAILS, true);
     artist.songs = { browseId: null };
-    // API sometimes does not return songs
-    if (results.length > 0 && has(results[0], "musicShelfRenderer")) {
-      const musicShelf = nav(results[0], MUSIC_SHELF);
+    // API sometimes does not return songs, or puts a promotional carousel before them
+    const songsShelf = findObjectByKey(results, MUSIC_SHELF[0]);
+    if (songsShelf) {
+      const musicShelf = nav(songsShelf, MUSIC_SHELF);
       if (has(nav(musicShelf, TITLE), "navigationEndpoint")) {
         artist.songs.browseId = nav(musicShelf, [...TITLE, ...NAVIGATION_BROWSE_ID]);
       }

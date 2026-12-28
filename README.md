@@ -4,7 +4,7 @@ Unofficial YouTube Music API for Node.js: a TypeScript port of the Python [ytmus
 
 **[Documentation](https://shencan03.github.io/yt-music-node/)** · [Getting started](https://shencan03.github.io/yt-music-node/guide/getting-started) · [API](https://shencan03.github.io/yt-music-node/api/) · [Authentication](https://shencan03.github.io/yt-music-node/authentication/) · [Migrating from ytmusicapi](https://shencan03.github.io/yt-music-node/guide/migration)
 
-- Every ytmusicapi endpoint (61 methods): search, artists, albums, lyrics, charts, podcasts, library, playlists, history, uploads, plus raw InnerTube requests
+- Every ytmusicapi endpoint (62 methods): search, artists, albums, lyrics, charts, podcasts, library, playlists, history, uploads, plus raw InnerTube requests
 - The same result shapes (keys) as ytmusicapi, with complete TypeScript types
 - Sign in with request headers from your browser, compatible with ytmusicapi's `browser.json`
 - `AbortSignal` on every call, timeouts, opt-in retries that never repeat a write, request hooks, pluggable `fetch`

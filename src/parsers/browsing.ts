@@ -5,6 +5,9 @@ import {
   CAROUSEL_TITLE,
   DESCRIPTION,
   DESCRIPTION_SHELF,
+  GRID,
+  GRID_ITEMS,
+  HEADER,
   MENU_ITEMS,
   MENU_SERVICE,
   MMRIR,
@@ -48,7 +51,7 @@ export interface MixedContentSection {
   contents: any[] | string;
 }
 
-/** Parses home/related style sections: carousels of mixed item types and description shelves. */
+/** Parses home/related style sections: carousels and grids of mixed item types, and description shelves. */
 export function parseMixedContent(rows: readonly any[]): MixedContentSection[] {
   const items: MixedContentSection[] = [];
   for (const row of rows) {
@@ -59,13 +62,20 @@ export function parseMixedContent(rows: readonly any[]): MixedContentSection[] {
       title = nav(results, ["header", ...RUN_TEXT]);
       contents = nav(results, DESCRIPTION);
     } else {
-      const results = Object.values(row)[0] as any;
-      if (!has(results, "contents")) continue;
-      // some carousel headers only carry a strapline (e.g. "MORE FROM") instead of a title
-      title = or(nav(results, [...CAROUSEL_TITLE, "text"], true), nav(results, [...CAROUSEL_STRAPLINE, "text"], true));
+      let rowItems: any[];
+      if (has(row, GRID[0])) {
+        title = nav(row, [...GRID, ...HEADER, "gridHeaderRenderer", ...TITLE_TEXT], true);
+        rowItems = nav(row, GRID_ITEMS);
+      } else {
+        const results = Object.values(row)[0] as any;
+        if (!has(results, "contents")) continue;
+        // some carousel headers only carry a strapline (e.g. "MORE FROM") instead of a title
+        title = or(nav(results, [...CAROUSEL_TITLE, "text"], true), nav(results, [...CAROUSEL_STRAPLINE, "text"], true));
+        rowItems = results.contents;
+      }
       contents = [];
-      for (const result of results.contents) {
-        let content: any = null;
+      for (const result of rowItems) {
+        let content: any;
         let data = nav(result, [MTRIR], true);
         if (data) {
           const pageType = nav(data, [...TITLE, ...NAVIGATION_BROWSE, ...PAGE_TYPE], true);
@@ -84,6 +94,10 @@ export function parseMixedContent(rows: readonly any[]): MixedContentSection[] {
             content = parsePlaylist(data);
           } else if (pageType === "MUSIC_PAGE_TYPE_PODCAST_SHOW_DETAIL_PAGE") {
             content = parsePodcast(data);
+          } else if (pageType === "MUSIC_PAGE_TYPE_NON_MUSIC_AUDIO_TRACK_PAGE") {
+            content = parseNonMusicAudioTrack(data);
+          } else {
+            continue;
           }
         } else if ((data = nav(result, [MRLIR], true))) {
           content = parseSongFlat(data);
@@ -191,6 +205,35 @@ export function parseSongFlat(data: any, withPlaylistId = false): Record<string,
     };
   }
   return song;
+}
+
+/**
+ * Parses a playable non-music audio track of a two-row carousel. These link to an `MPED…` page
+ * instead of a watchEndpoint, so the `videoId` comes from the thumbnail's play button, or else from
+ * the queue menu entry.
+ */
+export function parseNonMusicAudioTrack(result: any): Record<string, any> {
+  const runs: any[] = nav(result, SUBTITLE_RUNS, true) ?? [];
+  const menuItems: any[] = nav(result, MENU_ITEMS, true) ?? [];
+  const videoId =
+    or(
+      nav(result, [...THUMBNAIL_OVERLAY_NAVIGATION, ...WATCH_VIDEO_ID], true),
+      menuItems.map((entry) => nav(entry, [...MENU_SERVICE, ...QUEUE_VIDEO_ID], true)).find(Boolean),
+    ) ?? null;
+  // upstream only accepts "<n> min <n> sec"
+  const duration = runs.find((run) => /^\d+\s+(?:hr|min|sec)(?:\s+\d+\s+(?:min|sec))*$/.test(run.text ?? ""));
+  return {
+    title: nav(result, TITLE_TEXT),
+    videoId,
+    artists: runs
+      .filter((run) =>
+        ["MUSIC_PAGE_TYPE_ARTIST", "MUSIC_PAGE_TYPE_USER_CHANNEL"].includes(nav(run, [...NAVIGATION_BROWSE, ...PAGE_TYPE], true)),
+      )
+      .map(parseIdName),
+    browseId: nav(result, NAVIGATION_BROWSE_ID, true),
+    thumbnails: nav(result, THUMBNAIL_RENDERER, true),
+    duration: duration?.text ?? null,
+  };
 }
 
 export function parseVideo(result: any): Record<string, any> {

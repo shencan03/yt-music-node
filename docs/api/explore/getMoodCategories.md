@@ -9,7 +9,7 @@ order: 2
 
 <MethodInfo />
 
-All mood and genre categories, grouped by section title (e.g. `"Moods & moments"`, `"Genres"`; the titles follow the client's `language`). Each category has a `title` and the `params` for `getMoodPlaylists`.
+All mood and genre categories, grouped by section title (e.g. `"Moods & moments"`, `"Genres"`; the titles follow the client's `language`). Each category has a `title` and the `params` for `getMoodsGenres` and `getMoodPlaylists`.
 
 ```ts
 const categories = await ytm.getMoodCategories();

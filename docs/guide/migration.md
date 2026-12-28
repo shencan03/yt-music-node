@@ -49,7 +49,7 @@ Write methods return `"STATUS_SUCCEEDED"` like upstream, and your existing `brow
 | `get_basejs_url()` / `get_signatureTimestamp(url)` | `getBasejsUrl()` / `getSignatureTimestamp({ url })` (both cached for 1 hour) |
 | `get_tasteprofile()` / `set_tasteprofile(artists, profile)` | `getTasteProfile()` / `setTasteProfile(artists, { tasteProfile })` |
 | `get_watch_playlist(videoId, playlistId, limit, radio, shuffle)` | `getWatchPlaylist({ videoId, playlistId, limit, radio, shuffle })` |
-| `get_mood_categories()` / `get_mood_playlists(params)` | `getMoodCategories()` / `getMoodPlaylists(params)` |
+| `get_mood_categories()` / `get_moods_genres(params)` / `get_mood_playlists(params)` | `getMoodCategories()` / `getMoodsGenres(params)` / `getMoodPlaylists(params)` |
 | `get_charts(country)` / `get_explore()` | `getCharts({ country })` / `getExplore()` |
 | `get_channel(id)` / `get_channel_episodes(id, params)` | `getChannel` / `getChannelEpisodes` |
 | `get_podcast(playlistId, limit)` / `get_episode(videoId)` | `getPodcast(playlistId, { limit })` / `getEpisode` |
@@ -87,6 +87,7 @@ These are deliberate fixes of upstream bugs. Where results differ, the port's ou
 | Playlist `id` for `LM` and `SE` | `None` | the requested id |
 | `delete_playlist` | returns the raw response (YouTube changed its confirmation) | `"STATUS_SUCCEEDED"` |
 | `get_explore` with an unplayable trending track | `KeyError` | the track, without play info |
+| `get_mood_playlists` | includes songs that carry a `playlistId` | playlists only |
 | Chart episode `duration` | always `None` | parsed from the subtitle |
 | `get_episodes_playlist` for "Episodes for later" | `KeyError` | works, including when empty |
 | `upload_song` | case-sensitive extension check (`.MP3` rejected); returns the HTTP response; no timeout | case-insensitive; throws `YTMusicServerError` on failure; 10 minute default timeout |

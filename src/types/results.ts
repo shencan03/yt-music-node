@@ -414,7 +414,7 @@ export interface Charts {
   artists?: ChartArtist[];
 }
 
-/** A mood or genre; pass `params` to {@link YTMusic.getMoodPlaylists}. */
+/** A mood or genre; pass `params` to {@link YTMusic.getMoodsGenres} or {@link YTMusic.getMoodPlaylists}. */
 export interface MoodCategory {
   title: string;
   params: string;

@@ -19,12 +19,11 @@ import {
   TITLE,
   TITLE_TEXT,
   nav,
-  type Path,
 } from "../nav.ts";
-import { parseAlbum, parseContentList, parsePlaylist, parseVideo } from "../parsers/browsing.ts";
+import { parseAlbum, parseContentList, parseMixedContent, parseVideo } from "../parsers/browsing.ts";
 import { parseChartArtist, parseChartEpisode, parseChartPlaylist, parseChartSong, parseTrendingItem } from "../parsers/explore.ts";
 import { has } from "../parsers/py.ts";
-import type { Charts, Explore, MoodCategories, MoodCategory, PlaylistSummary } from "../types/results.ts";
+import type { Charts, Explore, HomeSection, MoodCategories, MoodCategory, PlaylistSummary } from "../types/results.ts";
 
 // extra playlist carousel some countries return between the video charts and the artists
 const COUNTRY_EXTRA_CATEGORY: Record<string, string> = { US: "genres", IN: "languages" };
@@ -42,8 +41,17 @@ function parseCategory(category: any): MoodCategory {
   return { title: nav(category, CATEGORY_TITLE), params: nav(category, CATEGORY_PARAMS) };
 }
 
+async function fetchMoodsGenres(client: ClientContext, params: string, options: CallOptions): Promise<HomeSection[]> {
+  const response = await client.sendRequest(
+    "browse",
+    { browseId: "FEmusic_moods_and_genres_category", params },
+    { signal: options.signal },
+  );
+  return parseMixedContent(nav(response, [...SINGLE_COLUMN_TAB, ...SECTION_LIST])) as HomeSection[];
+}
+
 export const exploreMethods = {
-  /** Mood and genre categories, grouped by section title. Use `params` with {@link getMoodPlaylists}. */
+  /** Mood and genre categories, grouped by section title. Use `params` with {@link getMoodsGenres} or {@link getMoodPlaylists}. */
   async getMoodCategories(this: ClientContext, options: CallOptions = {}): Promise<MoodCategories> {
     const response = await this.sendRequest("browse", { browseId: "FEmusic_moods_and_genres" }, { signal: options.signal });
     const sections: MoodCategories = {};
@@ -54,22 +62,24 @@ export const exploreMethods = {
     return sections;
   },
 
-  /** Playlists of a mood or genre, using `params` from {@link getMoodCategories}. */
+  /**
+   * The page of a mood or genre, using `params` from {@link getMoodCategories}: rows with a `title`
+   * and mixed `contents` (songs, playlists, videos, albums), like {@link getHome}.
+   */
+  async getMoodsGenres(this: ClientContext, params: string, options: CallOptions = {}): Promise<HomeSection[]> {
+    return fetchMoodsGenres(this, params, options);
+  },
+
+  /**
+   * Playlists of a mood or genre, using `params` from {@link getMoodCategories}. These are the
+   * playlists among the contents of {@link getMoodsGenres}.
+   */
   async getMoodPlaylists(this: ClientContext, params: string, options: CallOptions = {}): Promise<PlaylistSummary[]> {
-    const response = await this.sendRequest(
-      "browse",
-      { browseId: "FEmusic_moods_and_genres_category", params },
-      { signal: options.signal },
-    );
-    const playlists: PlaylistSummary[] = [];
-    for (const section of nav(response, [...SINGLE_COLUMN_TAB, ...SECTION_LIST]) as any[]) {
-      let path: Path | null = null;
-      if (has(section, "gridRenderer")) path = GRID_ITEMS;
-      else if (has(section, "musicCarouselShelfRenderer")) path = CAROUSEL_CONTENTS;
-      else if (has(section, "musicImmersiveCarouselShelfRenderer")) path = ["musicImmersiveCarouselShelfRenderer", "contents"];
-      if (path) playlists.push(...(parseContentList(nav(section, path), parsePlaylist) as PlaylistSummary[]));
-    }
-    return playlists;
+    const sections = await fetchMoodsGenres(this, params, options);
+    return sections
+      .flatMap((section) => (Array.isArray(section.contents) ? section.contents : []))
+      // songs and videos can carry the playlistId they play from (upstream returns those too)
+      .filter((item) => item.playlistId && !item.videoId);
   },
 
   /** The explore page: new releases, moods & genres, top songs, trending, top episodes, new videos. */
