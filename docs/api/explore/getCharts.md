@@ -2,7 +2,7 @@
 title: getCharts
 summary: "Charts by country"
 auth: none
-order: 4
+order: 5
 ---
 
 # `getCharts`

@@ -4,6 +4,27 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+Synced with ytmusicapi commit `7ae8f3f` (2026-12-25).
+
+### Added
+
+- `getMoodsGenres(params)`: everything on a mood or genre page (songs, playlists, videos, albums), in
+  rows like `getHome`.
+- `editPlaylist` accepts the sort orders `"TITLE"`, `"ARTIST"` and `"ALBUM"`.
+- `getHome` and `getSongRelated` return non-music audio tracks (such as sleep sounds).
+
+### Fixed
+
+- `getArtist` returned no songs when the page starts with a promotional carousel.
+- `getSearchSuggestions` returned nothing for accounts that receive suggestions mixed with search
+  results.
+- `getMoodPlaylists` returned albums as playlists with an invalid `playlistId`. Only playlists are
+  returned now.
+- `getHome` and `getSongRelated` contained `null` for item types the parser doesn't know. These items
+  are skipped.
+
 ## [0.1.2] - 2026-11-15
 
 ### Fixed

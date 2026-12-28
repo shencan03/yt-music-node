@@ -194,6 +194,24 @@ live("live: explore and playlists", { timeout: 60_000 }, () => {
     expect(playlists.length).toBeGreaterThan(0);
   });
 
+  it("getMoodsGenres and getMoodPlaylists for every category", { timeout: 120_000 }, async () => {
+    const categories = Object.values(await ytm.getMoodCategories()).flat();
+    const empty: string[] = [];
+    let next = 0;
+    const worker = async () => {
+      while (next < categories.length) {
+        const { title, params } = categories[next++]!;
+        const rows = await ytm.getMoodsGenres(params);
+        for (const row of rows) expect(row.contents, `${title}: ${row.title}`).not.toContain(null);
+        const playlists = await ytm.getMoodPlaylists(params);
+        if (playlists.length === 0) empty.push(title);
+        for (const p of playlists) expect(p.playlistId, `${title}: ${p.title}`).toMatch(/^(PL|RD|OLAK|VL|LM)/);
+      }
+    };
+    await Promise.all(Array.from({ length: 4 }, worker));
+    expect(empty).toEqual([]);
+  });
+
   it("getExplore", async () => {
     const explore = await ytm.getExplore();
     expect(explore.new_releases?.length ?? 0).toBeGreaterThan(0);

@@ -187,6 +187,7 @@ authed("live auth: playlist lifecycle", { timeout: 300_000 }, () => {
 
   it("sets the sort order", async () => {
     expect(await retryEdit(() => ytm.editPlaylist(playlistId!, { sortOrder: "NEWEST_FIRST" }))).toBe("STATUS_SUCCEEDED");
+    expect(await retryEdit(() => ytm.editPlaylist(playlistId!, { sortOrder: "TITLE" }))).toBe("STATUS_SUCCEEDED");
     expect(await retryEdit(() => ytm.editPlaylist(playlistId!, { sortOrder: "MANUAL" }))).toBe("STATUS_SUCCEEDED");
     await expect(ytm.editPlaylist(playlistId!, { sortOrder: "RANDOM" as never })).rejects.toThrow(YTMusicUserError);
   });

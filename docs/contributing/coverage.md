@@ -21,12 +21,12 @@ Every public method, where it is documented and which test suites call it. Regen
 | `createPlaylist` | [playlists/createPlaylist](/api/playlists/createPlaylist) | ✓ |  |  | ✓ |
 | `deletePlaylist` | [playlists/deletePlaylist](/api/playlists/deletePlaylist) | ✓ |  |  | ✓ |
 | `deleteUploadEntity` | [uploads/deleteUploadEntity](/api/uploads/deleteUploadEntity) | ✓ |  |  | ✓ |
-| `editPlaylist` | [playlists/editPlaylist](/api/playlists/editPlaylist) | ✓ |  |  |  |
+| `editPlaylist` | [playlists/editPlaylist](/api/playlists/editPlaylist) | ✓ |  |  | ✓ |
 | `editSongLibraryStatus` | [library/editSongLibraryStatus](/api/library/editSongLibraryStatus) | ✓ |  |  |  |
 | `getAccountInfo` | [library/getAccountInfo](/api/library/getAccountInfo) | ✓ |  |  |  |
 | `getAlbum` | [browsing/getAlbum](/api/browsing/getAlbum) | ✓ | ✓ | ✓ |  |
 | `getAlbumBrowseId` | [browsing/getAlbumBrowseId](/api/browsing/getAlbumBrowseId) |  | ✓ | ✓ |  |
-| `getArtist` | [browsing/getArtist](/api/browsing/getArtist) | ✓ | ✓ | ✓ |  |
+| `getArtist` | [browsing/getArtist](/api/browsing/getArtist) | ✓ | ✓ | ✓ | ✓ |
 | `getArtistAlbums` | [browsing/getArtistAlbums](/api/browsing/getArtistAlbums) |  | ✓ |  |  |
 | `getBasejsUrl` | [browsing/getBasejsUrl](/api/browsing/getBasejsUrl) |  | ✓ |  |  |
 | `getChannel` | [podcasts/getChannel](/api/podcasts/getChannel) |  | ✓ |  |  |
@@ -52,7 +52,8 @@ Every public method, where it is documented and which test suites call it. Regen
 | `getLikedSongs` | [playlists/getLikedSongs](/api/playlists/getLikedSongs) | ✓ |  |  |  |
 | `getLyrics` | [browsing/getLyrics](/api/browsing/getLyrics) |  | ✓ |  | ✓ |
 | `getMoodCategories` | [explore/getMoodCategories](/api/explore/getMoodCategories) |  | ✓ |  |  |
-| `getMoodPlaylists` | [explore/getMoodPlaylists](/api/explore/getMoodPlaylists) |  | ✓ |  |  |
+| `getMoodPlaylists` | [explore/getMoodPlaylists](/api/explore/getMoodPlaylists) |  | ✓ |  | ✓ |
+| `getMoodsGenres` | [explore/getMoodsGenres](/api/explore/getMoodsGenres) |  | ✓ |  | ✓ |
 | `getPlaylist` | [playlists/getPlaylist](/api/playlists/getPlaylist) | ✓ | ✓ | ✓ |  |
 | `getPodcast` | [podcasts/getPodcast](/api/podcasts/getPodcast) |  | ✓ |  |  |
 | `getSavedEpisodes` | [playlists/getSavedEpisodes](/api/playlists/getSavedEpisodes) | ✓ |  |  | ✓ |
@@ -79,4 +80,4 @@ Every public method, where it is documented and which test suites call it. Regen
 | `unsubscribeArtists` | [library/unsubscribeArtists](/api/library/unsubscribeArtists) | ✓ |  |  |  |
 | `uploadSong` | [uploads/uploadSong](/api/uploads/uploadSong) | ✓ | ✓ |  | ✓ |
 
-62 methods.
+63 methods.

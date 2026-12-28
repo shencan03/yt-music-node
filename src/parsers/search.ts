@@ -3,13 +3,16 @@ import { YTMusicError } from "../errors.ts";
 import {
   BADGE_LABEL,
   CARD_SHELF_TITLE,
+  CONTENT,
   MENU_PLAYLIST_ID,
   MRLIR,
+  MUSIC_SHELF,
   NAVIGATION_BROWSE_ID,
   NAVIGATION_PLAYLIST_ID,
   NAVIGATION_VIDEO_ID,
   NAVIGATION_VIDEO_TYPE,
   PLAY_BUTTON,
+  SECTION_LIST_ITEM,
   SUBTITLE,
   SUBTITLE2,
   SUBTITLE_RUNS,
@@ -306,8 +309,13 @@ export interface SearchSuggestion {
 }
 
 export function parseSearchSuggestions(results: any, detailedRuns: boolean): string[] | SearchSuggestion[] {
-  const rawSuggestions: any[] | null = nav(results, ["contents", 0, "searchSuggestionsSectionRenderer", "contents"], true);
-  if (!rawSuggestions?.length) return [];
+  const section = nav(results, CONTENT, true);
+  // some accounts receive a single shelf that mixes suggestions with search results
+  const rawSuggestions: any[] =
+    or(
+      nav(section, ["searchSuggestionsSectionRenderer", "contents"], true),
+      nav(section, [...SECTION_LIST_ITEM, ...MUSIC_SHELF, "contents"], true),
+    ) ?? [];
 
   const suggestions: any[] = [];
   for (const raw of rawSuggestions) {
@@ -316,8 +324,10 @@ export function parseSearchSuggestions(results: any, detailedRuns: boolean): str
     if (has(raw, "historySuggestionRenderer")) {
       content = raw.historySuggestionRenderer;
       feedbackToken = nav(content, ["serviceEndpoint", "feedbackEndpoint", "feedbackToken"], true);
+    } else if (has(raw, "searchSuggestionRenderer")) {
+      content = raw.searchSuggestionRenderer;
     } else {
-      content = nav(raw, ["searchSuggestionRenderer"]);
+      continue;
     }
     const text = nav(content, ["navigationEndpoint", "searchEndpoint", "query"]);
     const runs = nav(content, ["suggestion", "runs"]);

@@ -51,7 +51,7 @@ editPlaylist(playlistId: string, options: EditPlaylistOptions): Promise<WriteSta
 | `moveItem` | `setVideoId` or `[setVideoId, beforeSetVideoId]` | move an item to the end, or before another item |
 | `addPlaylistId` | `string` | append all items of another playlist |
 | `addToTop` | `boolean` | whether new items go to the top |
-| `sortOrder` | `"MANUAL"` \| `"NEWEST_FIRST"` \| `"NEWEST_LAST"` \| `"TOP_VOTED"` | sort order |
+| `sortOrder` | `"MANUAL"` \| `"NEWEST_FIRST"` \| `"NEWEST_LAST"` \| `"TOP_VOTED"` \| `"TITLE"` \| `"ARTIST"` \| `"ALBUM"` | sort order |
 | `collaboration` | `boolean` | `true` turns on collaboration and returns the invite token, `false` turns it off |
 | `voteOption` | `"EVERYONE_CAN_VOTE"` \| `"COLLABORATORS_ONLY"` \| `"OFF"` | who can vote on items. `COLLABORATORS_ONLY` needs collaboration on. |
 | `signal` | `AbortSignal` | cancels the call |

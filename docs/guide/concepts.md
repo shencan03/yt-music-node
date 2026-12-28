@@ -31,7 +31,7 @@ YouTube Music uses several kinds of ids. Results carry the ids you need for the 
 | `feedbackTokens` | opaque, `{ add, remove }` | "add to / remove from library" for one item | `editSongLibraryStatus` |
 | `feedbackToken` | opaque | one history entry | `removeHistoryItems` |
 | `entityId` | `t_po_…` / `FEmusic_library_privately_owned_release_detail…` | an uploaded song or album | `deleteUploadEntity` |
-| `params` | opaque | a section of a page ("all albums", a mood) | `getArtistAlbums`, `getUserPlaylists`, `getMoodPlaylists`, `getChannelEpisodes` |
+| `params` | opaque | a section of a page ("all albums", a mood) | `getArtistAlbums`, `getUserPlaylists`, `getMoodsGenres`, `getMoodPlaylists`, `getChannelEpisodes` |
 
 ### Following a section to its full list
 
